@@ -1,0 +1,21 @@
+name: ping
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: ${{ vars.SHUKACH_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: curl /ping
+        env:
+          URL: ${{ vars.SHUKACH_URL }}
+        run: |
+          # cold start on Render free takes ~1 min -> generous retries
+          curl -fsS --max-time 30 --retry 6 --retry-delay 15 --retry-all-errors "${URL%/}/ping"
+          echo
